@@ -1,0 +1,164 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PC Pilot",
+  "version": "0.1.0",
+  "identifier": "com.pcpilot.app",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../frontend/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "PC Pilot",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 1000,
+        "minHeight": 700,
+        "center": true,
+        "resizable": true,
+        "fullscreen": false,
+        "decorations": false,
+        "transparent": false,
+        "visible": false,
+        "focus": true,
+        "maximizable": true,
+        "minimizable": true,
+        "closable": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "dragDropEnabled": true,
+        "theme": "Dark"
+      }
+    ],
+    "trayIcon": {
+      "iconPath": "icons/tray-icon.png",
+      "menu": [
+        { "id": "show", "text": "Show PC Pilot", "action": "show" },
+        { "id": "autopilot-toggle", "text": "Toggle Autopilot", "action": "toggle_autopilot" },
+        { "type": "separator" },
+        { "id": "settings", "text": "Settings", "action": "settings" },
+        { "type": "separator" },
+        { "id": "quit", "text": "Quit", "action": "quit" }
+      ]
+    },
+    "security": {
+      "csp": "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http://localhost:* https://api.openai.com https://api.nvidia.com https://openrouter.ai https://api.groq.com https://api.together.xyz ws://localhost:* wss://api.openai.com; frame-src 'self'",
+      "dangerousRemoteDomainIpcAccess": [],
+      "freezePrototype": true,
+      "devPath": "http://localhost:1420"
+    },
+    "withGlobalTauri": true
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msix", "nsis"],
+    "icon": ["icons/icon.ico", "icons/icon.icns", "icons/icon.png"],
+    "windows": {
+      "certificateThumbprint": "",
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "http://timestamp.digicert.com",
+      "tsp": false,
+      "webviewInstallMode": "embedBootstrapper",
+      "allowDowngrades": false,
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "installerHeaderIcon": "icons/icon.ico",
+        "licenseFile": "LICENSE",
+        "displayLanguage": "en",
+        "strings": {
+          "installDir": "InstallDir",
+          "finished": "PC Pilot has been installed. Click Finish to launch.",
+          "uninstallConfirm": "Are you sure you want to uninstall PC Pilot?",
+          "uninstallSuccess": "PC Pilot was successfully uninstalled."
+        }
+      },
+      "msix": {
+        "displayName": "PC Pilot",
+        "publisherDisplayName": "PC Pilot",
+        "identityName": "PCPilot.PCPilot",
+        "publisher": "CN=PC Pilot",
+        "certificatePath": "",
+        "generateAppInstallerFile": true,
+        "appInstallerUri": "https://github.com/pcpilot/pcpilot/releases/latest/download/appinstaller.xml"
+      }
+    },
+    "macOS": {
+      "entitlements": "entitlements.plist",
+      "exceptionDomain": "",
+      "frameworks": [],
+      "providerShortName": "",
+      "signingIdentity": "",
+      "minimumSystemVersion": "13.0"
+    },
+    "linux": {
+      "deb": {
+        "depends": ["libwebkit2gtk-4.1-0", "libayatana-appindicator3-1", "librsvg2-common"]
+      },
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    },
+    "longDescription": "PC Pilot - AI-powered PC automation agent with multi-provider AI support, granular permissions, and a Claude-like interface.",
+    "shortDescription": "AI PC Autopilot with multi-provider support",
+    "license": "MIT",
+    "licenseFile": "LICENSE",
+    "copyright": "Copyright © 2025 PC Pilot Contributors",
+    "category": "DeveloperTool",
+    "externalBin": ["python-sidecar/pcpilot-sidecar"],
+    "resources": ["pcpilot.default.toml"]
+  },
+  "plugins": {
+    "shell": {
+      "open": true,
+      "scope": {
+        "allow": [
+          "https://api.openai.com/**",
+          "https://api.nvidia.com/**",
+          "https://openrouter.ai/**",
+          "https://api.groq.com/**",
+          "https://api.together.xyz/**",
+          "https://github.com/**",
+          "http://localhost:11434/**",
+          "http://127.0.0.1:11434/**"
+        ]
+      }
+    },
+    "fs": {
+      "scope": {
+        "allow": ["$APPDATA/pcpilot/**", "$HOME/.pcpilot/**", "$TEMP/pcpilot/**"]
+      }
+    },
+    "dialog": {
+      "open": true,
+      "save": true,
+      "message": true,
+      "ask": true,
+      "confirm": true
+    },
+    "notification": {
+      "permissions": ["body", "icon", "actions"]
+    },
+    "globalShortcut": {
+      "shortcuts": {
+        "ctrl+shift+p": "toggle_autopilot",
+        "ctrl+shift+c": "toggle_chat",
+        "ctrl+shift+s": "settings"
+      }
+    },
+    "updater": {
+      "active": true,
+      "endpoints": ["https://github.com/pcpilot/pcpilot/releases/latest/download/{{target}}/{{current_version}}.json"],
+      "dialog": true,
+      "pubkey": ""
+    },
+    "store": {
+      "file": "pcpilot-store.json"
+    },
+    "sql": {
+      "load": ["sqlite:pcpilot.db"]
+    }
+  }
+}

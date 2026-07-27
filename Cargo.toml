@@ -1,0 +1,115 @@
+[package]
+name = "pcpilot"
+version = "0.1.0"
+description = "AI-powered PC autopilot with multi-provider support"
+authors = ["PC Pilot Team"]
+license = "MIT"
+edition = "2021"
+publish = false
+
+[workspace]
+resolver = "2"
+members = ["src-tauri"]
+exclude = ["frontend", "python-sidecar", "tests", "scripts", "docs"]
+
+[workspace.dependencies]
+# Tauri
+tauri = { version = "2.0", features = ["tray-icon", "cli", "updater", "shell-open", "fs-all", "dialog-all", "global-shortcut", "notification", "process-relaunch", "macos-private-api"] }
+tauri-plugin-shell = "2.0"
+tauri-plugin-fs = "2.0"
+tauri-plugin-dialog = "2.0"
+tauri-plugin-opener = "2.0"
+tauri-plugin-notification = "2.0"
+tauri-plugin-global-shortcut = "2.0"
+tauri-plugin-updater = "2.0"
+tauri-plugin-process = "2.0"
+tauri-plugin-clipboard = "2.0"
+tauri-plugin-os-info = "2.0"
+tauri-plugin-single-instance = "2.0"
+tauri-plugin-log = "2.0"
+tauri-plugin-http = "2.0"
+tauri-plugin-store = "2.0"
+tauri-plugin-sql = { version = "2.0", features = ["sqlite", "libsqlite", "encryption"] }
+
+# Core
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_toml = "1.0"
+schemars = "0.8"
+thiserror = "1.0"
+anyhow = "1.0"
+tokio = { version = "1.40", features = ["full"] }
+tracing = { version = "0.1", features = ["std"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+
+# Config
+figment = { version = "0.10", features = ["toml", "env", "serialize"] }
+config = "0.13"
+
+# Crypto & Security
+ring = "0.17"
+ed25519-dalek = "2.0"
+sha2 = "0.10"
+hmac = "0.12"
+zeroize = "1.8"
+secrecy = "0.8"
+argon2 = "0.5"
+
+# Database
+sqlx = { version = "0.7", features = ["runtime-tokio", "sqlite", "chrono", "uuid", "json", "migrate"] }
+redb = "0.22"
+
+# IPC & Communication
+jsonrpsee = { version = "0.22", features = ["server", "client", "tokio"] }
+tokio-serde = { version = "0.5", features = ["json"] }
+bytes = "1.5"
+
+# Image & Vision
+image = { version = "0.24", features = ["png", "jpeg", "bmp", "gif", "tiff", "webp", "ico", "pnm", "tga", "dds", "farbfeld", "qoi", "hdr", "openexr"] }
+imageproc = "0.23"
+camellia = "0.1"
+
+# Screen capture & automation
+enigo = { version = "0.1", features = ["rdev"] }
+windows = { version = "0.58", features = ["Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_Foundation", "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_LibraryLoader", "Win32_UI_Shell", "Win32_System_Com", "Win32_UI_Accessibility"], target = "cfg(windows)" }
+objc = { version = "0.2", target = "cfg(target_os = \"macos\")" }
+core-foundation = { version = "0.9", target = "cfg(target_os = \"macos\")" }
+
+# Utilities
+dirs = "5.0"
+notify = "6.1"
+walkdir = "2.4"
+glob = "0.3"
+regex = "1.10"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.8", features = ["serde", "v4", "v7"] }
+url = "2.5"
+reqwest = { version = "0.12", features = ["json", "stream", "rustls-tls", "gzip", "brotli", "deflate"] }
+async-trait = "0.1"
+futures = "0.3"
+itertools = "0.12"
+indexmap = { version = "2.2", features = ["serde"] }
+dashmap = "5.5"
+parking_lot = "0.12"
+crossbeam = "0.8"
+flume = "0.11"
+
+# Testing
+proptest = "1.0"
+mockall = "0.12"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+opt-level = "z"
+
+[profile.dev]
+debug = true
+
+[features]
+default = []
+python-sidecar = []
+updater = []
+tray = []

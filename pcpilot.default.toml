@@ -1,0 +1,376 @@
+# PC Pilot - Default Configuration
+# Copy this file to pcpilot.toml in your config directory and customize as needed
+# Windows: %APPDATA%\pcpilot\pcpilot.toml
+# macOS: ~/Library/Application Support/pcpilot/pcpilot.toml
+# Linux: ~/.config/pcpilot/pcpilot.toml
+#
+# All settings support environment variable expansion: ${ENV_VAR} or ${ENV_VAR:-default}
+
+[app]
+name = "PC Pilot"
+version = "0.1.0"
+data_dir = ""  # Empty = use OS default
+log_level = "info"  # trace, debug, info, warn, error
+auto_check_updates = true
+start_minimized = false
+enable_tray = true
+enable_global_shortcuts = true
+enable_crash_reporting = true
+locale = ""  # Empty = system default
+
+# =============================================================================
+# AI PROVIDER CONFIGURATION
+# =============================================================================
+[ai]
+default_provider = "auto"  # auto, openai, nvidia, ollama, openrouter, groq, together, llamacpp
+default_model = ""  # Empty = provider default
+max_tokens = 8192
+temperature = 0.7
+top_p = 0.95
+timeout_seconds = 120
+max_retries = 3
+retry_delay_ms = 1000
+stream_responses = true
+
+# Provider configurations
+[ai.providers.openai]
+enabled = true
+api_key = "${OPENAI_API_KEY}"  # Set OPENAI_API_KEY env var or put key here
+base_url = "https://api.openai.com/v1"
+organization = ""  # Optional org ID
+default_model = "gpt-4o"
+models = ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-3.5-turbo"]
+max_concurrent = 5
+rate_limit_rpm = 500
+rate_limit_tpm = 200000
+
+[ai.providers.openai.vision]
+enabled = true
+model = "gpt-4o"
+max_image_size_mb = 20
+detail = "high"  # low, high, auto
+
+[ai.providers.nvidia]
+enabled = true
+api_key = "${NVIDIA_API_KEY}"
+base_url = "https://integrate.api.nvidia.com/v1"
+default_model = "nvidia/nemotron-3-ultra"
+models = ["nvidia/nemotron-3-ultra", "nvidia/llama-3.1-nemotron-70b-instruct", "nvidia/llama-3.1-nemotron-ultra-253b-v1"]
+max_concurrent = 3
+rate_limit_rpm = 100
+rate_limit_tpm = 50000
+
+[ai.providers.nvidia.nim]
+enabled = true
+base_url = "https://integrate.api.nvidia.com/v1"
+models = ["meta/llama-3.1-405b-instruct", "meta/llama-3.1-70b-instruct", "mistralai/mixtral-8x22b-instruct"]
+
+[ai.providers.ollama]
+enabled = true
+base_url = "http://localhost:11434"
+default_model = "llama3.1:8b"
+models = ["llama3.1:8b", "llama3.1:70b", "codellama:34b", "qwen2.5:32b", "nemotron3:8b"]
+max_concurrent = 2
+keep_alive = "5m"
+timeout_seconds = 300
+auto_pull = true
+extra_headers = {}
+
+[ai.providers.openrouter]
+enabled = true
+api_key = "${OPENROUTER_API_KEY}"
+base_url = "https://openrouter.ai/api/v1"
+default_model = "anthropic/claude-3.5-sonnet"
+models = ["anthropic/claude-3.5-sonnet", "anthropic/claude-3-opus", "google/gemini-pro-1.5", "meta-llama/llama-3.1-405b-instruct"]
+max_concurrent = 5
+rate_limit_rpm = 200
+rate_limit_tpm = 100000
+referer = "https://pcpilot.app"
+title = "PC Pilot"
+
+[ai.providers.groq]
+enabled = true
+api_key = "${GROQ_API_KEY}"
+base_url = "https://api.groq.com/openai/v1"
+default_model = "llama-3.1-70b-versatile"
+models = ["llama-3.1-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768", "gemma2-9b-it"]
+max_concurrent = 10
+rate_limit_rpm = 1000
+rate_limit_tpm = 500000
+
+[ai.providers.together]
+enabled = true
+api_key = "${TOGETHER_API_KEY}"
+base_url = "https://api.together.xyz/v1"
+default_model = "meta-llama/Meta-Llama-3.1-405B-Instruct-Turbo"
+models = ["meta-llama/Meta-Llama-3.1-405B-Instruct-Turbo", "meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo", "mistralai/Mixtral-8x22B-Instruct-v0.1"]
+max_concurrent = 5
+rate_limit_rpm = 200
+rate_limit_tpm = 100000
+
+[ai.providers.llamacpp]
+enabled = true
+binary_path = ""  # Empty = bundled llama.cpp
+model_path = ""   # Empty = use models_dir + default_model
+models_dir = ""   # Empty = $DATADIR/models
+context_size = 8192
+gpu_layers = -1   # -1 = all layers on GPU
+threads = 0       # 0 = auto
+batch_size = 512
+ubatch_size = 512
+flash_attn = true
+mmap = true
+mlock = false
+numa = false
+default_model = "llama-3.1-8b-instruct-q4_k_m.gguf"
+model_args = {}
+
+# Intelligent router - automatically selects best model for task
+[ai.router]
+enabled = true
+strategy = "task_aware"  # task_aware, cost_optimized, speed_optimized, local_first, manual
+fallback_chain = ["openrouter", "openai", "groq", "nvidia", "ollama", "llamacpp"]
+
+[ai.router.task_rules]
+coding = ["openrouter:anthropic/claude-3.5-sonnet", "openai:gpt-4o", "groq:llama-3.1-70b-versatile"]
+vision = ["openai:gpt-4o", "nvidia:nvidia/nemotron-3-ultra", "openrouter:google/gemini-pro-1.5"]
+reasoning = ["openai:o1-preview", "openrouter:anthropic/claude-3-opus", "nvidia:nvidia/nemotron-3-ultra"]
+fast = ["groq:llama-3.1-8b-instant", "ollama:llama3.1:8b", "llamacpp:llama-3.1-8b-instruct-q4_k_m"]
+local = ["ollama:llama3.1:8b", "llamacpp:llama-3.1-8b-instruct-q4_k_m", "ollama:qwen2.5:32b"]
+cost_sensitive = ["groq:llama-3.1-8b-instant", "openrouter:meta-llama/llama-3.1-8b-instruct", "ollama:llama3.1:8b"]
+
+# Safety & content filtering
+[ai.safety]
+enabled = true
+prompt_injection_detection = true
+pii_detection = true
+pii_action = "scrub"  # scrub, block, log
+content_filter = true
+block_categories = ["hate", "harassment", "violence", "sexual", "self-harm", "illegal"]
+max_prompt_tokens = 100000
+max_context_tokens = 128000
+sanitize_logs = true
+audit_all_requests = true
+
+# =============================================================================
+# PERMISSION SYSTEM
+# =============================================================================
+[permissions]
+# Default policy for capabilities not explicitly listed
+default_policy = "ask"  # allow, deny, ask
+
+# Capability definitions - these are the atomic permissions
+# Each capability can be: "allow", "deny", or "ask"
+[permissions.capabilities]
+# Screen & input
+screen.capture = "allow"
+screen.record = "ask"
+input.keyboard = "ask"
+input.mouse = "ask"
+input.touch = "deny"
+
+# File system
+fs.read = "allow"
+fs.write = "ask"
+fs.delete = "deny"
+fs.execute = "deny"
+fs.list = "allow"
+
+# Process & shell
+process.spawn = "deny"
+process.kill = "deny"
+process.list = "allow"
+shell.exec = "deny"
+
+# Network
+net.http = "ask"
+net.websocket = "deny"
+net.tcp = "deny"
+net.udp = "deny
+net.dns = "allow"
+
+# System
+system.clipboard = "ask"
+system.notifications = "allow"
+system.power = "deny"
+system.audio = "deny"
+
+# Window management
+window.list = "allow"
+window.focus = "ask"
+window.move = "ask"
+window.resize = "ask"
+window.close = "deny"
+
+# Per-application permission overrides
+# These override the global capability settings for specific applications
+[permissions.apps."code.exe"]
+screen.capture = "allow"
+input.keyboard = "allow"
+input.mouse = "allow"
+window.focus = "allow"
+window.move = "allow"
+window.resize = "allow"
+
+[permissions.apps."chrome.exe"]
+screen.capture = "allow"
+net.http = "allow"
+input.keyboard = "allow"
+input.mouse = "allow"
+
+[permissions.apps."firefox.exe"]
+screen.capture = "allow"
+net.http = "allow"
+input.keyboard = "allow"
+input.mouse = "allow"
+
+[permissions.apps."powershell.exe"]
+shell.exec = "ask"
+process.spawn = "ask"
+
+[permissions.apps."cmd.exe"]
+shell.exec = "ask"
+process.spawn = "ask"
+
+[permissions.apps."wt.exe"]  # Windows Terminal
+shell.exec = "ask"
+process.spawn = "ask"
+
+# Trusted skills - these capabilities are auto-granted to specific skills
+[permissions.skills.trusted]
+file_ops = ["fs.read", "fs.write", "fs.list"]
+terminal = ["shell.exec", "process.spawn", "process.list"]
+browser = ["net.http", "screen.capture", "input.keyboard", "input.mouse"]
+window_manager = ["window.list", "window.focus", "window.move", "window.resize"]
+
+# =============================================================================
+# AUTOPILOT CONFIGURATION
+# =============================================================================
+[autopilot]
+enabled = true
+max_concurrent_tasks = 1
+step_delay_ms = 500  # Delay between actions (ms)
+screenshot_before_action = true
+audit_screenshots = true
+max_retries_per_action = 3
+vision_confidence_threshold = 0.85
+enabled_skills = ["browser", "file_ops", "terminal", "window_mgmt", "text_input", "ocr"]
+system_prompt = """
+You are PC Pilot, an AI assistant that controls the user's computer.
+You have access to screen capture, mouse/keyboard control, window management, file operations, and shell execution.
+Always ask for confirmation before destructive actions (delete, format, install, system changes).
+If you encounter a CAPTCHA, pause immediately and notify the user.
+Work step by step, taking screenshots to verify each action.
+Be precise and careful - the user is watching.
+"""
+max_steps = 50
+pause_on_error = true
+pause_on_captcha = true
+notify_on_captcha = true
+
+# =============================================================================
+# SKILLS CONFIGURATION
+# =============================================================================
+[skills]
+enabled = true
+enabled_skills = ["browser", "file_ops", "terminal", "window_mgmt", "text_input", "ocr", "clipboard"]
+plugin_dirs = ["~/.pcpilot/skills", "%APPDATA%/pcpilot/skills"]
+auto_reload = true
+
+[skills.config.browser]
+enabled = true
+config = { default_browser = "chrome", headless = false, viewport = { width = 1280, height = 720 } }
+required_capabilities = ["net.http", "screen.capture", "input.keyboard", "input.mouse"]
+
+[skills.config.file_ops]
+enabled = true
+config = { allowed_paths = ["~/Documents", "~/Downloads", "~/Desktop"], max_file_size_mb = 100 }
+required_capabilities = ["fs.read", "fs.write", "fs.list"]
+
+[skills.config.terminal]
+enabled = true
+config = { shell = "powershell", timeout_seconds = 30, working_dir = "~" }
+required_capabilities = ["shell.exec", "process.spawn", "process.list"]
+
+[skills.config.window_mgmt]
+enabled = true
+config = { animation_duration_ms = 200 }
+required_capabilities = ["window.list", "window.focus", "window.move", "window.resize"]
+
+[skills.config.text_input]
+enabled = true
+config = { typing_speed_wpm = 60, delay_between_keys_ms = 10 }
+required_capabilities = ["input.keyboard"]
+
+[skills.config.ocr]
+enabled = true
+config = { engine = "tesseract", languages = ["eng"], dpi = 300 }
+required_capabilities = ["screen.capture"]
+
+[skills.config.clipboard]
+enabled = true
+config = { max_history = 100 }
+required_capabilities = ["system.clipboard"]
+
+# =============================================================================
+# NOTIFICATIONS CONFIGURATION
+# =============================================================================
+[notifications]
+[notifications.captcha]
+sound = true
+persistent = true
+action_button = "Resume Autopilot"
+timeout_seconds = 0  # 0 = no timeout
+
+[notifications.permission_request]
+sound = true
+timeout_ms = 30000
+
+[notifications.audit_alert]
+sound = false
+persistent = false
+
+[notifications.task_complete]
+sound = true
+persistent = false
+
+[notifications.error]
+sound = true
+persistent = true
+
+# =============================================================================
+# LOGGING CONFIGURATION
+# =============================================================================
+[logging]
+level = "info"
+audit_log_path = ""  # Empty = default ($DATADIR/audit.log)
+audit_retention_days = 90
+audit_signing_key = ""  # Empty = no signing
+max_log_files = 10
+max_log_size_mb = 100
+compress_rotated = true
+json_format = true
+
+# =============================================================================
+# UI CONFIGURATION
+# =============================================================================
+[ui]
+theme = "system"  # light, dark, system
+language = "en"
+start_minimized = false
+show_tray_icon = true
+enable_animations = true
+sidebar_width = 280
+chat_width = 800
+custom_css = ""
+
+# =============================================================================
+# SECURITY CONFIGURATION
+# =============================================================================
+[security]
+verify_config_integrity = true
+config_lock_file = ""  # Empty = auto
+require_auth_for_admin = true
+session_timeout_minutes = 60
+encrypt_sensitive_config = true
+sandbox_python_sidecar = true
